@@ -1229,10 +1229,9 @@
         </button>
       </div>
 
-      <p class="no-whisper" id="noWhisper" aria-live="polite"></p>
     </article>
 
-    <!-- SLIDE 7: CELEBRAREA FINALĂ (UN SINGUR BUTON: WHATSAPP) -->
+    <!-- SLIDE 7: RĂSPUNSUL FINAL (UN SINGUR BUTON: WHATSAPP, ATÂT PENTRU DA CÂT ȘI PENTRU NU) -->
     <article class="slide-card" id="slide6">
       <svg class="corner-ornament tl" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
       <svg class="corner-ornament tr" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
@@ -1247,12 +1246,12 @@
         <circle cx="62" cy="15" r="2.2" fill="#DFB0C0" />
       </svg>
 
-      <p class="card-kicker">Capitolul Nostru Începe</p>
-      <h2 class="card-title">Ai spus «Da» poveștii noastre</h2>
-      <p class="card-lead">Ziua cea mare nu ar avea aceeași strălucire fără tine alături de mine.</p>
+      <p class="card-kicker" id="finalKicker">Capitolul Nostru Începe</p>
+      <h2 class="card-title" id="finalTitle">Ai spus «Da» poveștii noastre</h2>
+      <p class="card-lead" id="finalLead">Ziua cea mare nu ar avea aceeași strălucire fără tine alături de mine.</p>
 
       <div class="celebration-badge">
-        <p class="badge-label">Titlu Oficial Conferit</p>
+        <p class="badge-label" id="badgeLabel">Titlu Oficial Conferit</p>
         <h3 class="badge-title" id="archetypeTitle">Confidenta de Suflet</h3>
         <p class="badge-desc" id="archetypeDesc"></p>
       </div>
@@ -1272,7 +1271,7 @@
     //  SETARE IMPORTANTĂ: ÎNLOCUIEȘTE NUMĂRUL DE TELEFON DE MAI JOS CU AL TĂU
     //  Exemplu: "40722123456" sau "0722123456" (prefixul 40 se adaugă automat)
     // =========================================================================
-    const NUMAR_TELEFON_MIREASA = "40756288562";
+    const NUMAR_TELEFON_MIREASA = "407XXXXXXXX";
 
     (() => {
       // -------------------- GENTLE HARP / CHIME AUDIO SYNTH --------------------
@@ -1329,15 +1328,7 @@
         }
       };
 
-      const NO_WHISPERS = [
-        'Porțile poveștii abia s-au deschis — sigur vrei să ratezi cel mai frumos capitol?',
-        'Chiar și în basmele adevărate, acest răspuns se topește încet în lumină aurie.',
-        'Șampania este deja pusă la rece, iar locul tău de onoare te așteaptă.',
-        'Stelele s-au aliniat deja pentru noi — inima știe că răspunsul este «Da».'
-      ];
-
       const scores = { confidenta: 0, sufletul: 0, gardiana: 0, muza: 0 };
-      let noTapCount = 0;
       let currentSlide = 0;
 
       // -------------------- DOM ELEMENTS --------------------
@@ -1957,21 +1948,10 @@
         starAnimId = requestAnimationFrame(render);
       }
 
-      // -------------------- SLIDE 6: PROPOSAL (STRICT DA / NU) --------------------
+      // -------------------- SLIDE 6: PROPOSAL (STRICT DA / NU, AMBELE TRIMISIBILE PE WHATSAPP) --------------------
       const btnYes = document.getElementById('btnYes');
       const btnNo = document.getElementById('btnNo');
-      const noWhisper = document.getElementById('noWhisper');
-
-      btnNo.addEventListener('click', () => {
-        playChime(329.63, 0.4, 0, 0.05);
-        const msg = NO_WHISPERS[noTapCount % NO_WHISPERS.length];
-        noTapCount++;
-        noWhisper.classList.remove('show');
-        requestAnimationFrame(() => {
-          noWhisper.textContent = msg;
-          noWhisper.classList.add('show');
-        });
-      });
+      let proposalLocked = false;
 
       function resolveArchetype() {
         let bestKey = 'confidenta';
@@ -1985,10 +1965,14 @@
         return ARCHETYPES[bestKey];
       }
 
-      function buildWhatsAppUrl(archetypeTitle) {
-        const message =
-          `DA! Cu toată inima spun DA — abia aștept să fiu domnișoara ta de onoare! ` +
-          `Titlul meu oficial în povestea noastră este: «${archetypeTitle}».`;
+      function buildWhatsAppUrl(answerType, archetypeTitle) {
+        const message = answerType === 'yes'
+          ? `DA! Cu toată inima spun DA — abia aștept să fiu domnișoara ta de onoare! ` +
+            `Titlul meu oficial în povestea noastră este: «${archetypeTitle}».`
+          : `Îți mulțumesc din suflet pentru invitația atât de frumoasă! ` +
+            `Răspunsul meu este NU — de data aceasta nu voi putea fi domnișoara ta de onoare, ` +
+            `dar mă bucur enorm pentru voi și abia aștept să sărbătorim împreună! ` +
+            `(Titlul meu din poveste: «${archetypeTitle}»).`;
 
         const raw = String(NUMAR_TELEFON_MIREASA || '').trim();
         const hasPlaceholder = /X/i.test(raw);
@@ -2004,21 +1988,44 @@
         return `https://wa.me/?text=${encodeURIComponent(message)}`;
       }
 
-      btnYes.addEventListener('click', () => {
-        btnYes.classList.add('checked');
-        playHarpArpeggio([523.25, 659.25, 783.99, 1046.5, 1318.5]);
+      function completeProposal(answerType) {
+        if (proposalLocked) return;
+        proposalLocked = true;
 
         const chosen = resolveArchetype();
+        const kickerEl = document.getElementById('finalKicker');
+        const titleEl = document.getElementById('finalTitle');
+        const leadEl = document.getElementById('finalLead');
+        const badgeLabelEl = document.getElementById('badgeLabel');
+
         document.getElementById('archetypeTitle').textContent = chosen.title;
         document.getElementById('archetypeDesc').textContent = chosen.desc;
-        document.getElementById('btnWhatsappShare').href = buildWhatsAppUrl(chosen.title);
+        document.getElementById('btnWhatsappShare').href = buildWhatsAppUrl(answerType, chosen.title);
 
-        launchCelebrationConfetti();
+        if (answerType === 'yes') {
+          btnYes.classList.add('checked');
+          kickerEl.textContent = 'Capitolul Nostru Începe';
+          titleEl.textContent = 'Ai spus «Da» poveștii noastre';
+          leadEl.textContent = 'Ziua cea mare nu ar avea aceeași strălucire fără tine alături de mine.';
+          badgeLabelEl.textContent = 'Titlu Oficial Conferit';
+          playHarpArpeggio([523.25, 659.25, 783.99, 1046.5, 1318.5]);
+          launchCelebrationConfetti();
+        } else {
+          btnNo.classList.add('checked');
+          kickerEl.textContent = 'Răspunsul Tău Sincer';
+          titleEl.textContent = 'Îți mulțumesc pentru sinceritate';
+          leadEl.textContent = 'Apreciez enorm că ai fost sinceră cu mine. Prietenia noastră rămâne la fel de prețioasă și abia aștept să ne bucurăm împreună de ziua cea mare.';
+          badgeLabelEl.textContent = 'Locul Tău în Povestea Noastră';
+          playHarpArpeggio([440.0, 523.25, 659.25]);
+        }
 
         setTimeout(() => {
           showSlide(6);
         }, 520);
-      });
+      }
+
+      btnYes.addEventListener('click', () => completeProposal('yes'));
+      btnNo.addEventListener('click', () => completeProposal('no'));
 
       // -------------------- AMBIENT GOLD DUST PARTICLES --------------------
       (function initAmbient() {
