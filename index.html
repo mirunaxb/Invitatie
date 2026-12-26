@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dincolo de Porțile Poveștii</title>
+  <meta name="description" content="O invitație de poveste te așteaptă dincolo de porțile domeniului." />
+  <meta property="og:title" content="Dincolo de Porțile Poveștii" />
+  <meta property="og:description" content="Pășește într-o scurtă călătorie interactivă — la final te așteaptă o întrebare de suflet." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#3E5240" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --pink-soft: #F9E6EC;
+      --pink-blush: #F2D0DC;
+      --pink-rose: #DFB0C0;
+      --sage-pale: #DCE5DA;
+      --sage-mid: #8EA58C;
+      --sage-deep: #4A5F4C;
+      --sage-dark: #253428;
+      --sage-night: #1B271E;
+      --gold-light: #F6E4AE;
+      --gold-mid: #D4AF37;
+      --gold-deep: #A68221;
+      --ivory: #FDF9F6;
+      --ink: #2C352D;
+      --ink-muted: #5C6B5E;
+
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --gold-gradient: linear-gradient(135deg, #F6E4AE 0%, #D4AF37 45%, #B58D25 75%, #EAD086 100%);
+      --card-shadow: 0 24px 60px rgba(27, 39, 30, 0.16), 0 4px 16px rgba(166, 130, 33, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background-color: var(--sage-night);
+    }
+
+    /* Atmospheric Golden-Hour Chateau Garden Background */
+    .garden-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse at 50% 18%, rgba(246, 228, 174, 0.55) 0%, rgba(249, 230, 236, 0.72) 38%, rgba(220, 229, 218, 0.92) 78%, rgba(142, 165, 140, 0.95) 100%);
+      overflow: hidden;
+    }
+
+    .garden-backdrop::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.6) 0%, transparent 45%),
+        radial-gradient(circle at 82% 72%, rgba(242, 208, 220, 0.55) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    /* Distant Chateau Silhouette SVG */
+    .chateau-horizon {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 42%;
+      pointer-events: none;
+      opacity: 0.28;
+      z-index: 0;
+    }
+
+    /* Ambient floating gold dust */
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Confetti Canvas for Slide 7 */
+    #celebrationCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* ==================== SLIDE 1: MONUMENTAL 3D ESTATE GATES ==================== */
+    .gate-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      perspective: 1600px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.9s ease 1.15s, visibility 0.9s ease 1.15s;
+    }
+
+    .gate-stage.gates-open {
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .gate-frame-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: linear-gradient(180deg, #162118 0%, #243327 70%, #1C281F 100%);
+      border-bottom: 2px solid var(--gold-mid);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gate-frame-top::after {
+      content: "";
+      width: 120px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    }
+
+    .gate-pillars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .gate-pillar {
+      width: clamp(14px, 3.2vw, 34px);
+      height: 100%;
+      background: linear-gradient(90deg, #162018, #2B3B2E 50%, #151F17);
+      border-right: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .gate-pillar.right {
+      border-right: none;
+      border-left: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: -4px 0 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .gate-leaf {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 1.75s cubic-bezier(0.64, 0.04, 0.28, 1);
+      z-index: 3;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 100% 50%, rgba(212, 175, 55, 0.12), transparent 60%),
+        linear-gradient(180deg, #1E2C21 0%, #26372A 48%, #18241B 100%);
+    }
+
+    .gate-leaf.left {
+      left: 0;
+      transform-origin: left center;
+      border-right: 2px solid rgba(212, 175, 55, 0.7);
+      box-shadow: inset -18px 0 36px rgba(0, 0, 0, 0.4);
+    }
+
+    .gate-leaf.right {
+      right: 0;
+      transform-origin: right center;
+      border-left: 2px solid rgba(212, 175, 55, 0.7);
+      background:
+        radial-gradient(circle at 0% 50%, rgba(212, 175, 55, 0.12), transparent 60%),
+        linear-gradient(180deg, #1E2C21 0%, #26372A 48%, #18241B 100%);
+      box-shadow: inset 18px 0 36px rgba(0, 0, 0, 0.4);
+    }
+
+    .gate-stage.gates-open .gate-leaf.left {
+      transform: rotateY(-108deg);
+    }
+
+    .gate-stage.gates-open .gate-leaf.right {
+      transform: rotateY(108deg);
+    }
+
+    .gate-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Royal Medallion Mounted on the Closed Gates */
+    .gate-medallion-wrap {
+      position: relative;
+      z-index: 10;
+      width: min(86vw, 370px);
+      transition: opacity 0.6s ease, transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .gate-stage.gates-open .gate-medallion-wrap {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+
+    .gate-medallion {
+      position: relative;
+      padding: 38px 28px 34px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(249, 230, 236, 0.14), transparent 65%),
+        linear-gradient(165deg, rgba(29, 43, 32, 0.96) 0%, rgba(22, 33, 25, 0.98) 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.75);
+      box-shadow:
+        0 28px 64px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 6px rgba(212, 175, 55, 0.08),
+        inset 0 0 32px rgba(212, 175, 55, 0.12);
+      text-align: center;
+      color: var(--ivory);
+    }
+
+    .gate-medallion::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 16px;
+      border: 1px solid rgba(246, 228, 174, 0.28);
+      pointer-events: none;
+    }
+
+    .medallion-crest {
+      width: 58px;
+      height: 44px;
+      margin: 0 auto 14px;
+      display: block;
+    }
+
+    .medallion-kicker {
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--pink-blush);
+      margin-bottom: 10px;
+    }
+
+    .medallion-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 5.2vw, 1.95rem);
+      font-weight: 500;
+      line-height: 1.24;
+      letter-spacing: 0.05em;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+    }
+
+    .medallion-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto 16px;
+      width: 150px;
+    }
+
+    .medallion-divider span {
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.8), transparent);
+    }
+
+    .medallion-subtitle {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-style: italic;
+      line-height: 1.5;
+      color: rgba(253, 249, 246, 0.86);
+      margin-bottom: 26px;
+    }
+
+    .btn-begin {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 196px;
+      padding: 14px 34px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-light);
+      background: var(--gold-gradient);
+      color: #1F2B21;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-begin:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(212, 175, 55, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .btn-begin:active {
+      transform: scale(0.97);
+    }
+
+    /* ==================== MAIN EXPERIENCE SHELL ==================== */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 16px;
+      overflow-y: auto;
+      opacity: 0;
+      transition: opacity 0.9s ease 0.55s;
+    }
+
+    .app-shell.visible {
+      opacity: 1;
+    }
+
+    /* Roman Numeral Progress Header (Chapters I - IV) */
+    .chapter-progress {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      pointer-events: none;
+    }
+
+    .chapter-progress.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .chapter-step {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      color: rgba(74, 95, 76, 0.45);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(166, 130, 33, 0.28);
+      background: rgba(253, 249, 246, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.35s ease;
+    }
+
+    .chapter-step.current {
+      color: var(--sage-dark);
+      border-color: var(--gold-mid);
+      background: linear-gradient(135deg, #FFFDFB, var(--pink-soft));
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
+      font-weight: 600;
+    }
+
+    .chapter-step.done {
+      color: var(--ivory);
+      border-color: var(--gold-mid);
+      background: linear-gradient(135deg, var(--sage-mid), var(--sage-deep));
+    }
+
+    .chapter-line {
+      width: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(166, 130, 33, 0.25), rgba(166, 130, 33, 0.65), rgba(166, 130, 33, 0.25));
+    }
+
+    /* Editorial Royal Stationery Card */
+    .slide-card {
+      position: relative;
+      width: min(94vw, 490px);
+      max-height: calc(100dvh - 82px);
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(249, 230, 236, 0.75), transparent 55%),
+        linear-gradient(180deg, rgba(253, 249, 246, 0.96) 0%, rgba(250, 244, 242, 0.96) 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 24px;
+      padding: 30px 24px 28px;
+      box-shadow: var(--card-shadow);
+      display: none;
+      animation: cardReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .slide-card.active {
+      display: block;
+    }
+
+    .slide-card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 18px;
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      pointer-events: none;
+    }
+
+    @keyframes cardReveal {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Botanical corner flourishes */
+    .corner-ornament {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+    .corner-ornament.tl { top: 12px; left: 12px; }
+    .corner-ornament.tr { top: 12px; right: 12px; transform: scaleX(-1); }
+    .corner-ornament.bl { bottom: 12px; left: 12px; transform: scaleY(-1); }
+    .corner-ornament.br { bottom: 12px; right: 12px; transform: scale(-1, -1); }
+
+    .card-kicker {
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: clamp(1.22rem, 4.3vw, 1.54rem);
+      font-weight: 500;
+      line-height: 1.32;
+      color: var(--sage-dark);
+      margin-bottom: 10px;
+    }
+
+    .card-lead {
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      font-style: italic;
+      line-height: 1.48;
+      color: var(--ink-muted);
+      margin-bottom: 20px;
+    }
+
+    /* Choice List (Chapters I & II) */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .choice-btn {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 15px;
+      border: 1px solid rgba(142, 165, 140, 0.38);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(249, 230, 236, 0.35));
+      cursor: pointer;
+      transition: all 0.26s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--gold-mid);
+      background: linear-gradient(135deg, #FFFFFF, rgba(249, 230, 236, 0.68));
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(166, 130, 33, 0.12);
+    }
+
+    .choice-btn.selected {
+      border-color: var(--gold-mid);
+      background: linear-gradient(135deg, rgba(246, 228, 174, 0.28), rgba(242, 208, 220, 0.45));
+      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.2);
+    }
+
+    .choice-icon {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      background: linear-gradient(135deg, #FFFDF9, var(--pink-soft));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .choice-icon svg {
+      width: 19px;
+      height: 19px;
+      stroke: var(--gold-deep);
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .choice-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .choice-heading {
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--sage-dark);
+    }
+
+    .choice-sub {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      line-height: 1.3;
+      color: var(--ink-muted);
+    }
+
+    /* ==================== MINI-GAME CONTAINERS ==================== */
+    .game-frame {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.35), 0 10px 26px rgba(27, 39, 30, 0.14);
+      margin-bottom: 14px;
+      touch-action: none;
+      user-select: none;
+      background: #1B271E;
+    }
+
+    .game-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .game-hud {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(25, 37, 28, 0.72);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      font-family: var(--font-display);
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      color: var(--gold-light);
+      pointer-events: none;
+    }
+
+    .game-hint {
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      font-style: italic;
+      color: var(--ink-muted);
+      min-height: 26px;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 24px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-mid);
+      background: linear-gradient(135deg, var(--sage-deep) 0%, var(--sage-dark) 100%);
+      color: var(--gold-light);
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37, 52, 40, 0.24);
+      transition: all 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(37, 52, 40, 0.3);
+      border-color: var(--gold-light);
+    }
+
+    .btn-primary.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+    }
+
+    /* ==================== SLIDE 6: PROPOSAL (STRICTLY DA / NU) ==================== */
+    .proposal-crest {
+      width: 66px;
+      height: 50px;
+      margin: 0 auto 14px;
+      display: block;
+    }
+
+    .proposal-question {
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: clamp(1.38rem, 5.2vw, 1.82rem);
+      font-weight: 500;
+      line-height: 1.32;
+      color: var(--sage-dark);
+      margin: 8px 0 14px;
+    }
+
+    .proposal-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 0 auto 24px;
+      width: 180px;
+    }
+
+    .proposal-ornament span {
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, var(--gold-mid), transparent);
+    }
+
+    .proposal-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .check-option {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px 16px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(142, 165, 140, 0.45);
+      background: linear-gradient(145deg, #FFFFFF, rgba(249, 230, 236, 0.45));
+      cursor: pointer;
+      transition: all 0.28s ease;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--sage-dark);
+    }
+
+    .check-option.yes-opt {
+      border-color: rgba(212, 175, 55, 0.85);
+      background: linear-gradient(145deg, #FFFDF9 0%, var(--pink-soft) 65%, rgba(246, 228, 174, 0.38) 100%);
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.18);
+    }
+
+    .check-option.yes-opt:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(212, 175, 55, 0.3);
+      border-color: var(--gold-mid);
+    }
+
+    .check-option.no-opt:hover {
+      border-color: rgba(142, 165, 140, 0.75);
+    }
+
+    .luxury-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1.5px solid var(--gold-deep);
+      background: rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .luxury-box svg {
+      width: 14px;
+      height: 14px;
+      stroke: #FFFFFF;
+      stroke-width: 2.5;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.25s ease;
+    }
+
+    .check-option.checked .luxury-box {
+      background: var(--gold-gradient);
+      border-color: var(--gold-deep);
+    }
+
+    .check-option.checked .luxury-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .no-whisper {
+      min-height: 44px;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-style: italic;
+      line-height: 1.4;
+      color: var(--sage-deep);
+      padding: 4px 8px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .no-whisper.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==================== SLIDE 7: CELEBRATION & SINGLE WHATSAPP BUTTON ==================== */
+    .celebration-badge {
+      position: relative;
+      margin: 14px 0 22px;
+      padding: 20px 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(246, 228, 174, 0.32), transparent 70%),
+        linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(249, 230, 236, 0.52));
+      text-align: center;
+    }
+
+    .badge-label {
+      font-family: var(--font-sans);
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+      margin-bottom: 6px;
+    }
+
+    .badge-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.22rem, 4.6vw, 1.52rem);
+      font-weight: 600;
+      color: var(--sage-dark);
+      margin-bottom: 8px;
+    }
+
+    .badge-desc {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-style: italic;
+      line-height: 1.48;
+      color: var(--ink-muted);
+    }
+
+    .btn-whatsapp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      width: 100%;
+      padding: 16px 24px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-light);
+      background: linear-gradient(135deg, #3D5540 0%, #263829 100%);
+      color: var(--gold-light);
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(37, 52, 40, 0.3), inset 0 1px 0 rgba(246, 228, 174, 0.35);
+      transition: all 0.26s ease;
+    }
+
+    .btn-whatsapp:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(37, 52, 40, 0.38);
+      border-color: var(--gold-mid);
+    }
+
+    .btn-whatsapp svg {
+      width: 19px;
+      height: 19px;
+      fill: var(--gold-light);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 400px) {
+      .slide-card {
+        padding: 24px 18px 22px;
+      }
+      .game-frame {
+        height: 270px;
+      }
+      .proposal-choices {
+        gap: 10px;
+      }
+      .check-option {
+        padding: 15px 12px;
+        font-size: 0.96rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Atmospheric Golden-Hour Chateau Garden Backdrop -->
+  <div class="garden-backdrop" aria-hidden="true">
+    <svg class="chateau-horizon" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="chateauSil" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6E856C" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#3E5240" stop-opacity="0.95" />
+        </linearGradient>
+      </defs>
+      <!-- Rolling garden hills -->
+      <path d="M0 320 Q240 265 480 305 T960 285 T1200 310 L1200 400 L0 400 Z" fill="#8EA58C" opacity="0.45" />
+      <!-- Fairytale Chateau Silhouette -->
+      <g fill="url(#chateauSil)" transform="translate(390, 62)">
+        <rect x="85" y="165" width="250" height="175" />
+        <rect x="55" y="135" width="46" height="205" />
+        <polygon points="50,135 78,56 106,135" />
+        <rect x="319" y="135" width="46" height="205" />
+        <polygon points="314,135 342,56 370,135" />
+        <rect x="176" y="105" width="68" height="235" />
+        <polygon points="170,105 210,10 250,105" />
+        <rect x="128" y="132" width="38" height="208" />
+        <polygon points="124,132 147,74 170,132" />
+        <rect x="254" y="132" width="38" height="208" />
+        <polygon points="250,132 273,74 296,132" />
+        <path d="M188 340 L188 265 Q210 238 232 265 L232 340 Z" fill="#F6E4AE" opacity="0.4" />
+      </g>
+      <path d="M0 355 Q300 315 620 350 T1200 335 L1200 400 L0 400 Z" fill="#4A5F4C" opacity="0.6" />
+    </svg>
+  </div>
+
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+  <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== SLIDE 1: MONUMENTAL ESTATE GATES ==================== -->
+  <section class="gate-stage" id="gateStage" aria-label="Porțile Domeniului">
+    <div class="gate-frame-top" aria-hidden="true"></div>
+    <div class="gate-pillars" aria-hidden="true">
+      <div class="gate-pillar left"></div>
+      <div class="gate-pillar right"></div>
+    </div>
+
+    <!-- Left Gate Leaf -->
+    <div class="gate-leaf left" aria-hidden="true">
+      <svg class="gate-svg" viewBox="0 0 400 900" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="goldBar" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#F6E4AE" />
+            <stop offset="50%" stop-color="#D4AF37" />
+            <stop offset="100%" stop-color="#9A761C" />
+          </linearGradient>
+        </defs>
+        <!-- Wrought-iron vertical bars -->
+        <g stroke="#131C15" stroke-width="5">
+          <line x1="55" y1="0" x2="55" y2="900" />
+          <line x1="115" y1="0" x2="115" y2="900" />
+          <line x1="175" y1="0" x2="175" y2="900" />
+          <line x1="235" y1="0" x2="235" y2="900" />
+          <line x1="295" y1="0" x2="295" y2="900" />
+          <line x1="355" y1="0" x2="355" y2="900" />
+        </g>
+        <!-- Gold accent pinstripes -->
+        <g stroke="url(#goldBar)" stroke-width="1.3" opacity="0.65">
+          <line x1="57" y1="45" x2="57" y2="860" />
+          <line x1="177" y1="45" x2="177" y2="860" />
+          <line x1="297" y1="45" x2="297" y2="860" />
+          <line x1="392" y1="0" x2="392" y2="900" stroke-width="2.2" />
+        </g>
+        <!-- Horizontal crossbars -->
+        <rect x="0" y="130" width="400" height="10" fill="#131C15" />
+        <line x1="0" y1="135" x2="400" y2="135" stroke="url(#goldBar)" stroke-width="1.5" />
+        <rect x="0" y="750" width="400" height="12" fill="#131C15" />
+        <line x1="0" y1="756" x2="400" y2="756" stroke="url(#goldBar)" stroke-width="1.5" />
+        <!-- Botanical gold filigree arch & scrolls -->
+        <g fill="none" stroke="url(#goldBar)" stroke-width="2.2" opacity="0.82">
+          <path d="M20 260 Q140 160 280 210 T390 155" />
+          <path d="M40 310 C120 250, 220 280, 310 230 C350 208, 375 215, 390 235" stroke-width="1.6" />
+          <path d="M35 670 Q175 735 305 645 T390 695" />
+          <path d="M220 440 C260 360, 350 360, 385 450 C350 540, 260 540, 220 440 Z" stroke-width="1.8" />
+          <circle cx="145" cy="195" r="7" fill="#D4AF37" opacity="0.55" />
+          <circle cx="290" cy="665" r="6" fill="#D4AF37" opacity="0.55" />
+          <!-- Gilded finials -->
+          <path d="M55 128 L55 78 M47 96 Q55 74 63 96" />
+          <path d="M175 128 L175 68 M167 88 Q175 64 183 88" />
+          <path d="M295 128 L295 62 M287 82 Q295 58 303 82" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Right Gate Leaf -->
+    <div class="gate-leaf right" aria-hidden="true">
+      <svg class="gate-svg" viewBox="0 0 400 900" preserveAspectRatio="none" style="transform: scaleX(-1);">
+        <g stroke="#131C15" stroke-width="5">
+          <line x1="55" y1="0" x2="55" y2="900" />
+          <line x1="115" y1="0" x2="115" y2="900" />
+          <line x1="175" y1="0" x2="175" y2="900" />
+          <line x1="235" y1="0" x2="235" y2="900" />
+          <line x1="295" y1="0" x2="295" y2="900" />
+          <line x1="355" y1="0" x2="355" y2="900" />
+        </g>
+        <g stroke="url(#goldBar)" stroke-width="1.3" opacity="0.65">
+          <line x1="57" y1="45" x2="57" y2="860" />
+          <line x1="177" y1="45" x2="177" y2="860" />
+          <line x1="297" y1="45" x2="297" y2="860" />
+          <line x1="392" y1="0" x2="392" y2="900" stroke-width="2.2" />
+        </g>
+        <rect x="0" y="130" width="400" height="10" fill="#131C15" />
+        <line x1="0" y1="135" x2="400" y2="135" stroke="url(#goldBar)" stroke-width="1.5" />
+        <rect x="0" y="750" width="400" height="12" fill="#131C15" />
+        <line x1="0" y1="756" x2="400" y2="756" stroke="url(#goldBar)" stroke-width="1.5" />
+        <g fill="none" stroke="url(#goldBar)" stroke-width="2.2" opacity="0.82">
+          <path d="M20 260 Q140 160 280 210 T390 155" />
+          <path d="M40 310 C120 250, 220 280, 310 230 C350 208, 375 215, 390 235" stroke-width="1.6" />
+          <path d="M35 670 Q175 735 305 645 T390 695" />
+          <path d="M220 440 C260 360, 350 360, 385 450 C350 540, 260 540, 220 440 Z" stroke-width="1.8" />
+          <circle cx="145" cy="195" r="7" fill="#D4AF37" opacity="0.55" />
+          <circle cx="290" cy="665" r="6" fill="#D4AF37" opacity="0.55" />
+          <path d="M55 128 L55 78 M47 96 Q55 74 63 96" />
+          <path d="M175 128 L175 68 M167 88 Q175 64 183 88" />
+          <path d="M295 128 L295 62 M287 82 Q295 58 303 82" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Begin Medallion mounted directly on the closed gates (NO WhatsApp button) -->
+    <div class="gate-medallion-wrap">
+      <div class="gate-medallion">
+        <svg class="medallion-crest" viewBox="0 0 80 56" fill="none">
+          <path d="M12 42 L18 18 L31 30 L40 10 L49 30 L62 18 L68 42 Z" stroke="#E5C56B" stroke-width="1.8" fill="rgba(212,175,55,0.14)" stroke-linejoin="round" />
+          <line x1="14" y1="47" x2="66" y2="47" stroke="#E5C56B" stroke-width="1.6" stroke-linecap="round" />
+          <circle cx="40" cy="7" r="2.5" fill="#F6E4AE" />
+          <circle cx="17" cy="15" r="2" fill="#F2D0DC" />
+          <circle cx="63" cy="15" r="2" fill="#F2D0DC" />
+        </svg>
+        <p class="medallion-kicker">Invitație Personală</p>
+        <h1 class="medallion-title">Dincolo de Porțile Poveștii</h1>
+        <div class="medallion-divider">
+          <span></span>
+          <svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 0 L7.6 4.4 L12 6 L7.6 7.6 L6 12 L4.4 7.6 L0 6 L4.4 4.4 Z" fill="#D4AF37" /></svg>
+          <span></span>
+        </div>
+        <p class="medallion-subtitle">
+          Atinge sigiliul pentru a deschide porțile domeniului și a descoperi rolul tău într-un capitol de neuitat.
+        </p>
+        <button type="button" class="btn-begin" id="btnBegin">Începe</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN INTERACTIVE EXPERIENCE ==================== -->
+  <main class="app-shell" id="appShell">
+
+    <!-- Roman Numeral Progress Bar (I — II — III — IV) -->
+    <nav class="chapter-progress" id="chapterProgress" aria-label="Progres capitole">
+      <div class="chapter-step" data-step="1">I</div>
+      <div class="chapter-line"></div>
+      <div class="chapter-step" data-step="2">II</div>
+      <div class="chapter-line"></div>
+      <div class="chapter-step" data-step="3">III</div>
+      <div class="chapter-line"></div>
+      <div class="chapter-step" data-step="4">IV</div>
+    </nav>
+
+    <!-- SLIDE 2: CAPITOLUL I -->
+    <article class="slide-card" id="slide1">
+      <svg class="corner-ornament tl" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament tr" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament bl" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament br" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+
+      <p class="card-kicker">Capitolul I</p>
+      <h2 class="card-title">Lumina pe care o porți în poveste</h2>
+      <p class="card-lead">În preajma celor dragi, ce dar al tău transformă cel mai firesc o zi obișnuită într-o amintire prețioasă?</p>
+
+      <div class="options-grid">
+        <button type="button" class="choice-btn" data-q="1" data-archetype="confidenta">
+          <span class="choice-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9-8.8C1.4 8.7 3.7 5 7.4 5c2 0 3.6 1.1 4.6 2.6C13 6.1 14.6 5 16.6 5 20.3 5 22.6 8.7 21 12.2 19 16.5 12 21 12 21z"/></svg>
+          </span>
+          <span class="choice-text">
+            <span class="choice-heading">Prezența calmă și sinceră</span>
+            <span class="choice-sub">Asculți cu toată inima și aduci liniște exact când emoțiile sunt cele mai intense.</span>
+          </span>
+        </button>
+
+        <button type="button" class="choice-btn" data-q="1" data-archetype="sufletul">
+          <span class="choice-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4L12 2z"/></svg>
+          </span>
+          <span class="choice-text">
+            <span class="choice-heading">Energia care aprinde seara</span>
+            <span class="choice-sub">Râsul tău autentic și entuziasmul fac fiecare clipă să vibreze de bucurie.</span>
+          </span>
+        </button>
+
+        <button type="button" class="choice-btn" data-q="1" data-archetype="gardiana">
+          <span class="choice-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M15.5 8.5l-5 2-2 5 5-2 2-5z"/></svg>
+          </span>
+          <span class="choice-text">
+            <span class="choice-heading">Claritatea și grija discretă</span>
+            <span class="choice-sub">Observi detaliile fine și păstrezi armonia astfel încât totul să curgă firesc.</span>
+          </span>
+        </button>
+
+        <button type="button" class="choice-btn" data-q="1" data-archetype="muza">
+          <span class="choice-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 3c2.5 3 4 5.5 4 8.5a4 4 0 1 1-8 0C8 8.5 9.5 6 12 3z"/><path d="M12 15.5V21M8.5 18.5c1.2-.6 2.3-1 3.5-1s2.3.4 3.5 1"/></svg>
+          </span>
+          <span class="choice-text">
+            <span class="choice-heading">Eleganța și simțul estetic</span>
+            <span class="choice-sub">Ai privirea formată pentru frumos și inspiri rafinament în fiecare detaliu.</span>
+          </span>
+        </button>
+      </div>
+    </article>
+
+    <!-- SLIDE 3: CAPITOLUL II -->
+    <article class="slide-card" id="slide2">
+      <svg class="corner-ornament tl" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament tr" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament bl" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament br" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+
+      <p class="card-kicker">Capitolul II</p>
+      <h2 class="card-title">Dimineața unei zile de neuitat</h2>
+      <p class="card-lead">Lumină caldă de vară, rochii în nuanțe diafane și emoția unui început nou. Care moment îți rămâne cel mai aproape de suflet?</p>
+
+      <div class="options-grid">
+        <button type="button" class="choice-btn" data-q="2" data-archetype="confidenta">
+          <span class="choice-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l6-10 6 10H6z"/><circle cx="12" cy="11" r="1.2"/></svg>
+          </span>
+          <span class="choice-text">
+            <span class="choice-heading">Îmbrățișarea dinaintea ceremoniei</span>
+            <span class="choice-sub">Clipa de liniște sinceră în care privirile spun mai mult decât orice cuvânt.</span>
+          </span>
+        </button>
+
+        <button type="button" class="choice-btn" data-q="2" data-archetype="sufletul">
+          <span class="choice-icon">
+            <svg viewBox="0 0 24 24"><path d="M8 22h8M12 15v7M7 3h10l-1.2 7.2a4 4 0 0 1-7.6 0L7 3z"/><path d="M9 7h6"/></svg>
+          </span>
+          <span class="choice-text">
+            <span class="choice-heading">Primul toast și dansul până în zori</span>
+            <span class="choice-sub">Cupele ridicate sub lumini calde și ringul de dans plin de viață.</span>
+          </span>
+        </button>
+
+        <button type="button" class="choice-btn" data-q="2" data-archetype="gardiana">
+          <span class="choice-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7l7-4z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>
+          </span>
+          <span class="choice-text">
+            <span class="choice-heading">Pregătirile fără grabă și fără griji</span>
+            <span class="choice-sub">Bucuria de a ști că totul este aranjat cu grijă, iar ziua decurge impecabil.</span>
+          </span>
+        </button>
+
+        <button type="button" class="choice-btn" data-q="2" data-archetype="muza">
+          <span class="choice-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg>
+          </span>
+          <span class="choice-text">
+            <span class="choice-heading">Portretele la ceas de amurg auriu</span>
+            <span class="choice-sub">Lumina blândă de seară, buchetele parfumate și cadrele demne de păstrat o viață.</span>
+          </span>
+        </button>
+      </div>
+    </article>
+
+    <!-- SLIDE 4: CAPITOLUL III — MINI-JOC 1: LUMINEAZĂ CERUL AMURGULUI -->
+    <article class="slide-card" id="slide3">
+      <svg class="corner-ornament tl" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament tr" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament bl" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament br" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+
+      <p class="card-kicker">Capitolul III</p>
+      <h2 class="card-title">Luminează Cerul Amurgului</h2>
+      <p class="card-lead">Atinge cele 6 felinare plutitoare deasupra lacului pentru a aprinde lumina serii de poveste.</p>
+
+      <div class="game-frame">
+        <canvas id="lanternCanvas" class="game-canvas"></canvas>
+        <div class="game-hud" id="lanternCounter">0 / 6</div>
+      </div>
+
+      <p class="game-hint" id="lanternHint">Atinge fiecare felinar pentru a-i aprinde flacăra aurie.</p>
+      <button type="button" class="btn-primary hidden" id="btnAfterLanterns">Mergi la ultimul capitol</button>
+    </article>
+
+    <!-- SLIDE 5: CAPITOLUL IV — MINI-JOC 2: ȚESE SIGILIUL REGAL -->
+    <article class="slide-card" id="slide4">
+      <svg class="corner-ornament tl" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament tr" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament bl" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament br" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+
+      <p class="card-kicker">Capitolul IV</p>
+      <h2 class="card-title">Țese Sigiliul Regal</h2>
+      <p class="card-lead">Unește cele 5 stele ale constelației în ordinea luminii lor pentru a dezvălui întrebarea finală.</p>
+
+      <div class="game-frame">
+        <canvas id="constellationCanvas" class="game-canvas"></canvas>
+        <div class="game-hud" id="starCounter">0 / 5</div>
+      </div>
+
+      <p class="game-hint" id="starHint">Atinge steaua luminată (I) pentru a începe constelația.</p>
+      <button type="button" class="btn-primary hidden" id="btnAfterStars">Deschide scrisoarea finală</button>
+    </article>
+
+    <!-- SLIDE 6: ÎNTREBAREA FINALĂ (STRICT DA / NU) -->
+    <article class="slide-card" id="slide5">
+      <svg class="corner-ornament tl" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament tr" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament bl" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament br" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+
+      <svg class="proposal-crest" viewBox="0 0 80 58" fill="none">
+        <path d="M12 43 L19 18 L31 31 L40 10 L49 31 L61 18 L68 43 Z" stroke="#B58D25" stroke-width="1.7" fill="rgba(212,175,55,0.16)" stroke-linejoin="round" />
+        <line x1="14" y1="49" x2="66" y2="49" stroke="#B58D25" stroke-width="1.5" stroke-linecap="round" />
+        <circle cx="40" cy="7" r="2.6" fill="#D4AF37" />
+        <circle cx="18" cy="15" r="2" fill="#DFB0C0" />
+        <circle cx="62" cy="15" r="2" fill="#DFB0C0" />
+      </svg>
+
+      <p class="card-kicker">Întrebarea de Suflet</p>
+      <h2 class="proposal-question">Vrei să fii domnișoara mea de onoare?</h2>
+
+      <div class="proposal-ornament">
+        <span></span>
+        <svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 0 L8.8 5.2 L14 7 L8.8 8.8 L7 14 L5.2 8.8 L0 7 L5.2 5.2 Z" fill="#D4AF37" /></svg>
+        <span></span>
+      </div>
+
+      <div class="proposal-choices">
+        <button type="button" class="check-option yes-opt" id="btnYes" aria-label="Da">
+          <span class="luxury-box">
+            <svg viewBox="0 0 16 16"><polyline points="3 8.5 6.5 12 13 4.5" /></svg>
+          </span>
+          <span>Da</span>
+        </button>
+
+        <button type="button" class="check-option no-opt" id="btnNo" aria-label="Nu">
+          <span class="luxury-box">
+            <svg viewBox="0 0 16 16"><polyline points="3 8.5 6.5 12 13 4.5" /></svg>
+          </span>
+          <span>Nu</span>
+        </button>
+      </div>
+
+      <p class="no-whisper" id="noWhisper" aria-live="polite"></p>
+    </article>
+
+    <!-- SLIDE 7: CELEBRAREA FINALĂ (UN SINGUR BUTON: WHATSAPP) -->
+    <article class="slide-card" id="slide6">
+      <svg class="corner-ornament tl" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament tr" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament bl" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+      <svg class="corner-ornament br" viewBox="0 0 40 40" fill="none"><path d="M3 37 L3 10 Q3 3 10 3 L37 3 M10 24 Q10 10 24 10" stroke="#D4AF37" stroke-width="1.3" /></svg>
+
+      <svg class="proposal-crest" viewBox="0 0 80 58" fill="none">
+        <path d="M12 43 L19 18 L31 31 L40 10 L49 31 L61 18 L68 43 Z" stroke="#B58D25" stroke-width="1.7" fill="rgba(212,175,55,0.22)" stroke-linejoin="round" />
+        <line x1="14" y1="49" x2="66" y2="49" stroke="#B58D25" stroke-width="1.5" stroke-linecap="round" />
+        <circle cx="40" cy="7" r="2.8" fill="#D4AF37" />
+        <circle cx="18" cy="15" r="2.2" fill="#DFB0C0" />
+        <circle cx="62" cy="15" r="2.2" fill="#DFB0C0" />
+      </svg>
+
+      <p class="card-kicker">Capitolul Nostru Începe</p>
+      <h2 class="card-title">Ai spus «Da» poveștii noastre</h2>
+      <p class="card-lead">Ziua cea mare nu ar avea aceeași strălucire fără tine alături de mine.</p>
+
+      <div class="celebration-badge">
+        <p class="badge-label">Titlu Oficial Conferit</p>
+        <h3 class="badge-title" id="archetypeTitle">Confidenta de Suflet</h3>
+        <p class="badge-desc" id="archetypeDesc"></p>
+      </div>
+
+      <a href="#" class="btn-whatsapp" id="btnWhatsappShare" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 3C8.82 3 3 8.82 3 16c0 2.3.6 4.54 1.74 6.51L3 29l6.67-1.71A12.94 12.94 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm0 23.62c-2.06 0-4.08-.56-5.84-1.61l-.42-.25-3.96 1.02 1.06-3.86-.27-.44A10.6 10.6 0 0 1 5.38 16C5.38 10.14 10.14 5.38 16 5.38S26.62 10.14 26.62 16 21.86 26.62 16 26.62zm5.82-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.14 3.09 1.3 3.3c.16.21 2.25 3.43 5.45 4.81.76.33 1.35.53 1.81.67.76.24 1.46.21 2.01.13.61-.09 1.89-.77 2.15-1.52.27-.74.27-1.38.19-1.52-.08-.13-.29-.21-.61-.37z" />
+        </svg>
+        <span>Trimite răspunsul pe WhatsApp</span>
+      </a>
+    </article>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    //  SETARE IMPORTANTĂ: ÎNLOCUIEȘTE NUMĂRUL DE TELEFON DE MAI JOS CU AL TĂU
+    //  Exemplu: "40722123456" sau "0722123456" (prefixul 40 se adaugă automat)
+    // =========================================================================
+    const NUMAR_TELEFON_MIREASA = "407XXXXXXXX";
+
+    (() => {
+      // -------------------- GENTLE HARP / CHIME AUDIO SYNTH --------------------
+      let audioCtx = null;
+      function getAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playChime(freq = 523.25, duration = 0.7, delay = 0, gainPeak = 0.08) {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      }
+
+      function playHarpArpeggio(notes) {
+        notes.forEach((n, idx) => playChime(n, 0.95, idx * 0.09, 0.075));
+      }
+
+      // -------------------- STATE & ARCHETYPES --------------------
+      const ARCHETYPES = {
+        confidenta: {
+          title: 'Confidenta de Suflet',
+          desc: 'Păstrătoarea celor mai sincere emoții, a liniștii din spatele zâmbetelor și a sfaturilor spuse din inimă.'
+        },
+        sufletul: {
+          title: 'Sufletul Petrecerii',
+          desc: 'Scânteia de bucurie autentică, prima la toast și ultima care părăsește ringul de dans sub luminile serii.'
+        },
+        gardiana: {
+          title: 'Gardiana Armoniei',
+          desc: 'Echilibrul fin, grija pentru fiecare detaliu și prezența care transformă emoțiile în siguranță și grație.'
+        },
+        muza: {
+          title: 'Muza Eleganței',
+          desc: 'Ochiul format pentru frumos, rafinamentul discret și inspirația fiecărui cadru demn de un basm modern.'
+        }
+      };
+
+      const NO_WHISPERS = [
+        'Porțile poveștii abia s-au deschis — sigur vrei să ratezi cel mai frumos capitol?',
+        'Chiar și în basmele adevărate, acest răspuns se topește încet în lumină aurie.',
+        'Șampania este deja pusă la rece, iar locul tău de onoare te așteaptă.',
+        'Stelele s-au aliniat deja pentru noi — inima știe că răspunsul este «Da».'
+      ];
+
+      const scores = { confidenta: 0, sufletul: 0, gardiana: 0, muza: 0 };
+      let noTapCount = 0;
+      let currentSlide = 0;
+
+      // -------------------- DOM ELEMENTS --------------------
+      const gateStage = document.getElementById('gateStage');
+      const btnBegin = document.getElementById('btnBegin');
+      const appShell = document.getElementById('appShell');
+      const chapterProgress = document.getElementById('chapterProgress');
+      const stepDots = Array.from(document.querySelectorAll('.chapter-step'));
+      const slides = [
+        null,
+        document.getElementById('slide1'),
+        document.getElementById('slide2'),
+        document.getElementById('slide3'),
+        document.getElementById('slide4'),
+        document.getElementById('slide5'),
+        document.getElementById('slide6')
+      ];
+
+      function showSlide(index) {
+        currentSlide = index;
+        slides.forEach((el, idx) => {
+          if (!el) return;
+          el.classList.toggle('active', idx === index);
+        });
+
+        // Show Roman progress only on Chapters I–IV (slides 1..4)
+        if (index >= 1 && index <= 4) {
+          chapterProgress.classList.add('active');
+          stepDots.forEach((dot) => {
+            const s = Number(dot.dataset.step);
+            dot.classList.toggle('current', s === index);
+            dot.classList.toggle('done', s < index);
+          });
+        } else {
+          chapterProgress.classList.remove('active');
+        }
+
+        if (index === 3) initLanternGame();
+        if (index === 4) initConstellationGame();
+      }
+
+      // -------------------- SLIDE 1: OPEN GATES --------------------
+      btnBegin.addEventListener('click', () => {
+        playHarpArpeggio([392.0, 493.88, 587.33, 783.99, 987.77]);
+        gateStage.classList.add('gates-open');
+        appShell.classList.add('visible');
+        setTimeout(() => {
+          showSlide(1);
+        }, 680);
+      });
+
+      // -------------------- SLIDES 2 & 3: QUESTIONS --------------------
+      document.querySelectorAll('.choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const qNum = Number(btn.dataset.q);
+          const arch = btn.dataset.archetype;
+          if (scores[arch] !== undefined) scores[arch] += (qNum === 1 ? 1.2 : 1);
+
+          btn.parentElement.querySelectorAll('.choice-btn').forEach((b) => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          playChime(qNum === 1 ? 587.33 : 659.25, 0.55, 0, 0.06);
+
+          setTimeout(() => {
+            showSlide(qNum + 1);
+          }, 360);
+        });
+      });
+
+      // -------------------- SLIDE 4: LANTERN MINI-GAME (6 LANTERNS) --------------------
+      let lanternInitialized = false;
+      let lanternAnimId = null;
+
+      function initLanternGame() {
+        if (lanternInitialized) return;
+        lanternInitialized = true;
+
+        const canvas = document.getElementById('lanternCanvas');
+        const ctx = canvas.getContext('2d');
+        const counterEl = document.getElementById('lanternCounter');
+        const hintEl = document.getElementById('lanternHint');
+        const nextBtn = document.getElementById('btnAfterLanterns');
+
+        let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const lanterns = [];
+        const sparkles = [];
+        const bgStars = [];
+        let litCount = 0;
+
+        function resize() {
+          const rect = canvas.getBoundingClientRect();
+          w = rect.width;
+          h = rect.height;
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        for (let i = 0; i < 38; i++) {
+          bgStars.push({
+            x: Math.random(),
+            y: Math.random() * 0.58,
+            r: Math.random() * 1.3 + 0.4,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        const anchors = [
+          { rx: 0.16, ry: 0.42 },
+          { rx: 0.34, ry: 0.27 },
+          { rx: 0.52, ry: 0.46 },
+          { rx: 0.69, ry: 0.25 },
+          { rx: 0.84, ry: 0.43 },
+          { rx: 0.43, ry: 0.62 }
+        ];
+
+        anchors.forEach((a, i) => {
+          lanterns.push({
+            rx: a.rx,
+            ry: a.ry,
+            bobPhase: i * 1.15,
+            bobSpeed: 0.018 + (i % 3) * 0.005,
+            lit: false,
+            glow: 0,
+            lift: 0
+          });
+        });
+
+        function getLanternPos(l, t) {
+          const x = l.rx * w + Math.sin(t * 0.0012 + l.bobPhase) * 8;
+          const y = l.ry * h + Math.cos(t * 0.0018 + l.bobPhase) * 7 - l.lift;
+          return { x, y };
+        }
+
+        function spawnSparks(x, y) {
+          for (let i = 0; i < 18; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 1.8 + 0.5;
+            sparkles.push({
+              x, y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 0.5,
+              life: 1,
+              size: Math.random() * 2.4 + 1
+            });
+          }
+        }
+
+        const scaleNotes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+
+        function handleTap(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          const px = clientX - rect.left;
+          const py = clientY - rect.top;
+          const now = performance.now();
+
+          for (const l of lanterns) {
+            if (l.lit) continue;
+            const pos = getLanternPos(l, now);
+            const dist = Math.hypot(px - pos.x, py - pos.y);
+            if (dist <= 38) {
+              l.lit = true;
+              litCount++;
+              counterEl.textContent = `${litCount} / 6`;
+              playChime(scaleNotes[Math.min(litCount - 1, scaleNotes.length - 1)], 0.85, 0, 0.08);
+              spawnSparks(pos.x, pos.y);
+
+              if (litCount === 6) {
+                hintEl.textContent = 'Cerul amurgului strălucește în lumină aurie.';
+                nextBtn.classList.remove('hidden');
+                setTimeout(() => playHarpArpeggio([523.25, 659.25, 783.99, 1046.5]), 180);
+              } else {
+                const ramase = 6 - litCount;
+                hintEl.textContent = ramase === 1
+                  ? 'Mai rămâne un singur felinar de aprins.'
+                  : `Mai sunt ${ramase} felinare care așteaptă lumina.`;
+              }
+              break;
+            }
+          }
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+          handleTap(e.clientX, e.clientY);
+        });
+
+        nextBtn.addEventListener('click', () => {
+          if (lanternAnimId) cancelAnimationFrame(lanternAnimId);
+          showSlide(4);
+        });
+
+        function render(t) {
+          if (currentSlide !== 3) return;
+          ctx.clearRect(0, 0, w, h);
+
+          const horizonY = h * 0.74;
+
+          // Twilight sage-blush sky gradient
+          const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+          sky.addColorStop(0, '#1B281F');
+          sky.addColorStop(0.55, '#34493A');
+          sky.addColorStop(0.85, '#7E6A75');
+          sky.addColorStop(1, '#DFB0C0');
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, w, horizonY);
+
+          // Twinkling stars
+          bgStars.forEach((s) => {
+            const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.002 + s.phase));
+            ctx.fillStyle = `rgba(246, 228, 174, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(s.x * w, s.y * horizonY, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Distant Chateau silhouette on horizon
+          ctx.fillStyle = 'rgba(26, 38, 29, 0.72)';
+          const cx = w * 0.5;
+          ctx.beginPath();
+          ctx.moveTo(0, horizonY);
+          ctx.quadraticCurveTo(w * 0.22, horizonY - 14, cx - 55, horizonY - 4);
+          ctx.lineTo(cx - 55, horizonY - 26);
+          ctx.lineTo(cx - 43, horizonY - 46);
+          ctx.lineTo(cx - 31, horizonY - 26);
+          ctx.lineTo(cx - 16, horizonY - 26);
+          ctx.lineTo(cx - 16, horizonY - 38);
+          ctx.lineTo(cx, horizonY - 68);
+          ctx.lineTo(cx + 16, horizonY - 38);
+          ctx.lineTo(cx + 16, horizonY - 26);
+          ctx.lineTo(cx + 31, horizonY - 26);
+          ctx.lineTo(cx + 43, horizonY - 46);
+          ctx.lineTo(cx + 55, horizonY - 26);
+          ctx.lineTo(cx + 55, horizonY - 4);
+          ctx.quadraticCurveTo(w * 0.78, horizonY - 14, w, horizonY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Reflecting lake
+          const lake = ctx.createLinearGradient(0, horizonY, 0, h);
+          lake.addColorStop(0, '#535A56');
+          lake.addColorStop(0.4, '#2A3B2F');
+          lake.addColorStop(1, '#18231B');
+          ctx.fillStyle = lake;
+          ctx.fillRect(0, horizonY, w, h - horizonY);
+
+          // Draw Lanterns & Lake Reflections
+          lanterns.forEach((l) => {
+            if (l.lit) {
+              l.glow = Math.min(1, l.glow + 0.05);
+              l.lift = Math.min(22, l.lift + 0.16);
+            }
+            const { x, y } = getLanternPos(l, t);
+
+            // Lake shimmer reflection if lit
+            if (l.glow > 0.02) {
+              const refY = horizonY + (horizonY - y) * 0.36;
+              if (refY < h) {
+                const rg = ctx.createRadialGradient(x, refY, 1, x, refY, 26);
+                rg.addColorStop(0, `rgba(246, 228, 174, ${0.42 * l.glow})`);
+                rg.addColorStop(1, 'rgba(246, 228, 174, 0)');
+                ctx.fillStyle = rg;
+                ctx.beginPath();
+                ctx.ellipse(x, refY, 22, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            // Outer aura
+            if (l.lit) {
+              const aura = ctx.createRadialGradient(x, y, 4, x, y, 42);
+              aura.addColorStop(0, `rgba(246, 228, 174, ${0.72 * l.glow})`);
+              aura.addColorStop(0.5, `rgba(212, 175, 55, ${0.26 * l.glow})`);
+              aura.addColorStop(1, 'rgba(212, 175, 55, 0)');
+              ctx.fillStyle = aura;
+              ctx.beginPath();
+              ctx.arc(x, y, 42, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              // Subtle pulsing invitation halo for unlit lanterns
+              const pulse = 0.22 + 0.18 * Math.sin(t * 0.004 + l.bobPhase);
+              ctx.strokeStyle = `rgba(246, 228, 174, ${pulse})`;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(x, y, 22 + Math.sin(t * 0.004 + l.bobPhase) * 2.5, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+
+            // Lantern body (refined tapered paper lantern)
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.beginPath();
+            ctx.moveTo(-10, -14);
+            ctx.quadraticCurveTo(-15, 0, -9, 14);
+            ctx.lineTo(9, 14);
+            ctx.quadraticCurveTo(15, 0, 10, -14);
+            ctx.closePath();
+
+            if (l.lit) {
+              const lg = ctx.createLinearGradient(0, -14, 0, 14);
+              lg.addColorStop(0, '#FFF8DF');
+              lg.addColorStop(0.55, '#F3CE72');
+              lg.addColorStop(1, '#D49A2A');
+              ctx.fillStyle = lg;
+            } else {
+              ctx.fillStyle = 'rgba(249, 230, 236, 0.22)';
+            }
+            ctx.fill();
+            ctx.strokeStyle = l.lit ? '#F6E4AE' : 'rgba(246, 228, 174, 0.65)';
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+
+            // Delicate royal emblem inside lantern
+            ctx.strokeStyle = l.lit ? 'rgba(166, 112, 22, 0.55)' : 'rgba(246, 228, 174, 0.32)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, -7);
+            ctx.lineTo(4, 0);
+            ctx.lineTo(0, 7);
+            ctx.lineTo(-4, 0);
+            ctx.closePath();
+            ctx.stroke();
+
+            // Bottom rim
+            ctx.strokeStyle = l.lit ? '#D4AF37' : 'rgba(212, 175, 55, 0.5)';
+            ctx.beginPath();
+            ctx.moveTo(-7, 15);
+            ctx.lineTo(7, 15);
+            ctx.stroke();
+            ctx.restore();
+          });
+
+          // Sparkles
+          for (let i = sparkles.length - 1; i >= 0; i--) {
+            const sp = sparkles[i];
+            sp.x += sp.vx;
+            sp.y += sp.vy;
+            sp.life -= 0.022;
+            if (sp.life <= 0) {
+              sparkles.splice(i, 1);
+              continue;
+            }
+            ctx.fillStyle = `rgba(246, 228, 174, ${sp.life})`;
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          lanternAnimId = requestAnimationFrame(render);
+        }
+
+        lanternAnimId = requestAnimationFrame(render);
+      }
+
+      // -------------------- SLIDE 5: CONSTELLATION MINI-GAME (5 STARS) --------------------
+      let starsInitialized = false;
+      let starAnimId = null;
+
+      function initConstellationGame() {
+        if (starsInitialized) return;
+        starsInitialized = true;
+
+        const canvas = document.getElementById('constellationCanvas');
+        const ctx = canvas.getContext('2d');
+        const counterEl = document.getElementById('starCounter');
+        const hintEl = document.getElementById('starHint');
+        const nextBtn = document.getElementById('btnAfterStars');
+
+        let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let connected = 0;
+        let sealedGlow = 0;
+        const dust = [];
+        const bgTwinkles = [];
+
+        // 5-star royal crown constellation
+        const stars = [
+          { rx: 0.17, ry: 0.66, numeral: 'I' },
+          { rx: 0.29, ry: 0.36, numeral: 'II' },
+          { rx: 0.50, ry: 0.22, numeral: 'III' },
+          { rx: 0.71, ry: 0.36, numeral: 'IV' },
+          { rx: 0.83, ry: 0.66, numeral: 'V' }
+        ];
+
+        function resize() {
+          const rect = canvas.getBoundingClientRect();
+          w = rect.width;
+          h = rect.height;
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        for (let i = 0; i < 46; i++) {
+          bgTwinkles.push({
+            x: Math.random(),
+            y: Math.random(),
+            r: Math.random() * 1.2 + 0.3,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        const starNotes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+
+        function burst(x, y) {
+          for (let i = 0; i < 20; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const s = Math.random() * 2 + 0.6;
+            dust.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, r: Math.random() * 2 + 1 });
+          }
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+          if (connected >= stars.length) return;
+          const rect = canvas.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+
+          const target = stars[connected];
+          const tx = target.rx * w;
+          const ty = target.ry * h;
+
+          if (Math.hypot(px - tx, py - ty) <= 42) {
+            connected++;
+            counterEl.textContent = `${connected} / 5`;
+            playChime(starNotes[connected - 1], 0.85, 0, 0.08);
+            burst(tx, ty);
+
+            if (connected === stars.length) {
+              hintEl.textContent = 'Sigiliul Regal este complet. Scrisoarea finală te așteaptă.';
+              nextBtn.classList.remove('hidden');
+              setTimeout(() => playHarpArpeggio([523.25, 659.25, 783.99, 987.77, 1046.5]), 160);
+            } else {
+              hintEl.textContent = `Atinge următoarea stea luminată (${stars[connected].numeral}).`;
+            }
+          }
+        });
+
+        nextBtn.addEventListener('click', () => {
+          if (starAnimId) cancelAnimationFrame(starAnimId);
+          showSlide(5);
+        });
+
+        function drawStarShape(cx, cy, outerR, innerR, fill, stroke) {
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const r = i % 2 === 0 ? outerR : innerR;
+            const angle = (i * Math.PI) / 4 - Math.PI / 2;
+            const x = cx + Math.cos(angle) * r;
+            const y = cy + Math.sin(angle) * r;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          if (stroke) {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        function render(t) {
+          if (currentSlide !== 4) return;
+          ctx.clearRect(0, 0, w, h);
+
+          // Deep sage-emerald celestial velvet sky
+          const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 16, w * 0.5, h * 0.5, w * 0.72);
+          bg.addColorStop(0, '#2F4334');
+          bg.addColorStop(0.65, '#1D2B21');
+          bg.addColorStop(1, '#141E17');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          // Subtle celestial medallion rings
+          ctx.save();
+          ctx.strokeStyle = 'rgba(212, 175, 55, 0.16)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(w * 0.5, h * 0.5, Math.min(w, h) * 0.42, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([3, 6]);
+          ctx.beginPath();
+          ctx.arc(w * 0.5, h * 0.5, Math.min(w, h) * 0.35, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Background stars
+          bgTwinkles.forEach((s) => {
+            const a = 0.18 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.0022 + s.phase));
+            ctx.fillStyle = `rgba(249, 230, 236, ${a})`;
+            ctx.beginPath();
+            ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Faint constellation guide lines
+          ctx.save();
+          ctx.strokeStyle = 'rgba(246, 228, 174, 0.14)';
+          ctx.setLineDash([4, 6]);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          stars.forEach((s, idx) => {
+            const x = s.rx * w, y = s.ry * h;
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+
+          // Lit golden constellation threads
+          if (connected >= 2) {
+            ctx.save();
+            ctx.strokeStyle = '#F6E4AE';
+            ctx.lineWidth = 2.2;
+            ctx.shadowColor = '#D4AF37';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            for (let i = 0; i < connected; i++) {
+              const x = stars[i].rx * w, y = stars[i].ry * h;
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            if (connected === stars.length) {
+              ctx.closePath();
+              sealedGlow = Math.min(1, sealedGlow + 0.03);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Completed Royal Seal inner glow
+          if (sealedGlow > 0) {
+            ctx.save();
+            ctx.fillStyle = `rgba(242, 208, 220, ${0.14 * sealedGlow})`;
+            ctx.beginPath();
+            stars.forEach((s, idx) => {
+              const x = s.rx * w, y = s.ry * h;
+              if (idx === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            });
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Draw 5 stars
+          stars.forEach((s, idx) => {
+            const x = s.rx * w;
+            const y = s.ry * h;
+            const isLit = idx < connected;
+            const isNext = idx === connected;
+
+            if (isNext) {
+              const pulseR = 20 + Math.sin(t * 0.006) * 5;
+              ctx.strokeStyle = 'rgba(246, 228, 174, 0.72)';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.arc(x, y, pulseR, 0, Math.PI * 2);
+              ctx.stroke();
+
+              const rg = ctx.createRadialGradient(x, y, 2, x, y, 28);
+              rg.addColorStop(0, 'rgba(242, 208, 220, 0.45)');
+              rg.addColorStop(1, 'rgba(242, 208, 220, 0)');
+              ctx.fillStyle = rg;
+              ctx.beginPath();
+              ctx.arc(x, y, 28, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            if (isLit) {
+              const rg = ctx.createRadialGradient(x, y, 2, x, y, 26);
+              rg.addColorStop(0, 'rgba(246, 228, 174, 0.85)');
+              rg.addColorStop(1, 'rgba(212, 175, 55, 0)');
+              ctx.fillStyle = rg;
+              ctx.beginPath();
+              ctx.arc(x, y, 26, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            drawStarShape(
+              x, y,
+              isLit ? 12 : (isNext ? 11 : 8),
+              isLit ? 4.5 : 3.5,
+              isLit ? '#F6E4AE' : (isNext ? '#F2D0DC' : 'rgba(246, 228, 174, 0.4)'),
+              isLit ? '#D4AF37' : null
+            );
+
+            ctx.font = '600 11px Cinzel, serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = isLit ? '#F6E4AE' : (isNext ? '#FFFFFF' : 'rgba(246, 228, 174, 0.52)');
+            ctx.fillText(s.numeral, x, y + 25);
+          });
+
+          // Stardust
+          for (let i = dust.length - 1; i >= 0; i--) {
+            const d = dust[i];
+            d.x += d.vx;
+            d.y += d.vy;
+            d.life -= 0.024;
+            if (d.life <= 0) {
+              dust.splice(i, 1);
+              continue;
+            }
+            ctx.fillStyle = `rgba(246, 228, 174, ${d.life})`;
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          starAnimId = requestAnimationFrame(render);
+        }
+
+        starAnimId = requestAnimationFrame(render);
+      }
+
+      // -------------------- SLIDE 6: PROPOSAL (STRICT DA / NU) --------------------
+      const btnYes = document.getElementById('btnYes');
+      const btnNo = document.getElementById('btnNo');
+      const noWhisper = document.getElementById('noWhisper');
+
+      btnNo.addEventListener('click', () => {
+        playChime(329.63, 0.4, 0, 0.05);
+        const msg = NO_WHISPERS[noTapCount % NO_WHISPERS.length];
+        noTapCount++;
+        noWhisper.classList.remove('show');
+        requestAnimationFrame(() => {
+          noWhisper.textContent = msg;
+          noWhisper.classList.add('show');
+        });
+      });
+
+      function resolveArchetype() {
+        let bestKey = 'confidenta';
+        let bestVal = -1;
+        for (const [k, v] of Object.entries(scores)) {
+          if (v > bestVal) {
+            bestVal = v;
+            bestKey = k;
+          }
+        }
+        return ARCHETYPES[bestKey];
+      }
+
+      function buildWhatsAppUrl(archetypeTitle) {
+        const message =
+          `DA! Cu toată inima spun DA — abia aștept să fiu domnișoara ta de onoare! ` +
+          `Titlul meu oficial în povestea noastră este: «${archetypeTitle}».`;
+
+        const raw = String(NUMAR_TELEFON_MIREASA || '').trim();
+        const hasPlaceholder = /X/i.test(raw);
+        let digits = raw.replace(/\D/g, '');
+
+        if (!hasPlaceholder && digits.length >= 9) {
+          if (digits.startsWith('0') && digits.length === 10) {
+            digits = '40' + digits.slice(1);
+          }
+          return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+        }
+        // Fallback if bride hasn't replaced the placeholder yet
+        return `https://wa.me/?text=${encodeURIComponent(message)}`;
+      }
+
+      btnYes.addEventListener('click', () => {
+        btnYes.classList.add('checked');
+        playHarpArpeggio([523.25, 659.25, 783.99, 1046.5, 1318.5]);
+
+        const chosen = resolveArchetype();
+        document.getElementById('archetypeTitle').textContent = chosen.title;
+        document.getElementById('archetypeDesc').textContent = chosen.desc;
+        document.getElementById('btnWhatsappShare').href = buildWhatsAppUrl(chosen.title);
+
+        launchCelebrationConfetti();
+
+        setTimeout(() => {
+          showSlide(6);
+        }, 520);
+      });
+
+      // -------------------- AMBIENT GOLD DUST PARTICLES --------------------
+      (function initAmbient() {
+        const canvas = document.getElementById('ambientCanvas');
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0;
+        const particles = [];
+
+        function resize() {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        for (let i = 0; i < 36; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 2 + 0.7,
+            vy: -(Math.random() * 0.35 + 0.12),
+            vx: (Math.random() - 0.5) * 0.2,
+            alpha: Math.random() * 0.55 + 0.2,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        function tick(t) {
+          ctx.clearRect(0, 0, w, h);
+          particles.forEach((p) => {
+            p.y += p.vy;
+            p.x += p.vx + Math.sin(t * 0.001 + p.phase) * 0.14;
+            if (p.y < -10) {
+              p.y = h + 10;
+              p.x = Math.random() * w;
+            }
+            const a = p.alpha * (0.65 + 0.35 * Math.sin(t * 0.002 + p.phase));
+            ctx.fillStyle = `rgba(212, 175, 55, ${a})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      })();
+
+      // -------------------- CELEBRATION GOLD & BLUSH PETAL CONFETTI --------------------
+      function launchCelebrationConfetti() {
+        const canvas = document.getElementById('celebrationCanvas');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width = window.innerWidth;
+        const h = canvas.height = window.innerHeight;
+        const palette = ['#D4AF37', '#F6E4AE', '#F2D0DC', '#DFB0C0', '#8EA58C', '#FDF9F6'];
+        const pieces = [];
+
+        for (let i = 0; i < 110; i++) {
+          pieces.push({
+            x: w * 0.5 + (Math.random() - 0.5) * w * 0.55,
+            y: -20 - Math.random() * h * 0.45,
+            w: Math.random() * 8 + 4,
+            h: Math.random() * 5 + 3,
+            color: palette[i % palette.length],
+            vx: (Math.random() - 0.5) * 2.4,
+            vy: Math.random() * 2.6 + 1.6,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.14,
+            opacity: 1
+          });
+        }
+
+        let frames = 0;
+        function animate() {
+          frames++;
+          ctx.clearRect(0, 0, w, h);
+          let alive = false;
+          pieces.forEach((p) => {
+            p.x += p.vx + Math.sin(frames * 0.04 + p.rot) * 0.45;
+            p.y += p.vy;
+            p.rot += p.vRot;
+            if (p.y > h * 0.78) p.opacity = Math.max(0, p.opacity - 0.025);
+            if (p.opacity > 0.01 && p.y < h + 30) alive = true;
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = p.opacity;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.w * 0.5, p.h * 0.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+
+          if (alive && frames < 340) {
+            requestAnimationFrame(animate);
+          } else {
+            ctx.clearRect(0, 0, w, h);
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+    })();
+  </script>
+</body>
+</html>
